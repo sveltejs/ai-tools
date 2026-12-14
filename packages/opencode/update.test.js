@@ -196,7 +196,7 @@ describe('setup_updates', () => {
 		 * @type {Function|undefined}
 		 */
 		let complete;
-		exec_mock.mockImplementationOnce((_command, callback) => {
+		exec_mock.mockImplementationOnce((_command, _options, callback) => {
 			complete = callback;
 		});
 		const on_update = vi.fn();
@@ -206,5 +206,18 @@ describe('setup_updates', () => {
 		complete?.(null, '999.0.0');
 
 		expect(on_update).not.toHaveBeenCalled();
+	});
+
+	test('hides the console window of the version check on Windows', async () => {
+		exec_mock.mockImplementationOnce(() => {});
+		const dispose = setup_updates(false, false, vi.fn());
+
+		expect(exec_mock).toHaveBeenLastCalledWith(
+			expect.stringContaining('npm view'),
+			expect.objectContaining({ windowsHide: true }),
+			expect.any(Function),
+		);
+
+		await dispose();
 	});
 });
