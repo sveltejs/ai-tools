@@ -158,7 +158,9 @@ export function setup_updates(autoupdate, is_v2, on_update) {
 		}
 	}
 
-	exec(`npm view ${package_json.name} version`, (_, version) => {
+	// `windowsHide` prevents a console window from flashing on Windows, since opencode runs plugins
+	// in a process without a console attached (it's ignored on other platforms)
+	exec(`npm view ${package_json.name} version`, { windowsHide: true }, (_, version) => {
 		if (disposed) return;
 		const latest = version?.trim();
 		if (!latest || compare(latest, package_json.version) !== 1) return;
