@@ -21,11 +21,11 @@ jobs:
           MCP_KEY: ${{ secrets.MCP_KEY }}
         run: |
           NAME=mcp-publisher_$(uname -s | tr '[:upper:]' '[:lower:]')_$(uname -m | sed 's/x86_64/amd64/;s/aarch64/arm64/').tar.gz
-          # Download MCP Publisher pinned to v1.4.0 using latest https for security and save it to a file named mcp-publisher.tar.gz
-          curl --proto '=https' --proto-redir '=https' --tlsv1.2 -fL "https://github.com/modelcontextprotocol/registry/releases/download/v1.4.0/$NAME" -O
+          # Download MCP Publisher pinned to v1.8.42 using latest https for security and save it to a file named mcp-publisher.tar.gz
+          curl --proto '=https' --proto-redir '=https' --tlsv1.2 -fL "https://github.com/modelcontextprotocol/registry/releases/download/v1.8.42/$NAME" -O
 
           # Verify the SHA256 checksum of the downloaded file
-          sha256sum --ignore-missing -c ./checksums/registry_1.4.0_checksums.txt
+          sha256sum --ignore-missing -c ./checksums/registry_1.8.42_checksums.txt
 
           # Extract the tarball
           mkdir tmp
@@ -33,6 +33,10 @@ jobs:
 
           # Install the MCP Publisher binary
           install -m 0755  tmp/mcp-publisher .
+
+          # npm can take several minutes to make a new version publicly available after accepting it.
+          # Wait before logging in so that we don't consume the lifetime of the registry token
+          ./mcp-publisher wait-for-npm --timeout 30m
 
           # Login using DNS
           ./mcp-publisher login dns --domain svelte.dev --private-key "${MCP_KEY}"
