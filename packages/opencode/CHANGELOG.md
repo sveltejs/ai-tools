@@ -1,5 +1,11 @@
 # @sveltejs/opencode
 
+## 0.1.18
+
+### Patch Changes
+
+- fix: hide the console window spawned by the update check on Windows ([#330](https://github.com/sveltejs/ai-tools/pull/330))
+
 ## 0.1.17
 
 ### Patch Changes
